@@ -43,3 +43,8 @@ dist/assets/licenses.txt and dist/assets/atlas/credits.txt list the third-party 
 The source folder contains the unbundled 3D renderer. To rebuild after editing, open a terminal in source and run npm install followed by npm run build. The ready-to-run dist folder already contains the resulting atlas3d.js. Model .bin files are gzip-compressed binary resources and should be served without adding a Content-Encoding header for that existing compression.
 
 
+Using the updated prototype
+---------------------------
+Open the public site at https://forma-physio-journey.confidentberry32.chatgpt.site/ or find the source at https://github.com/josvin261-oss/forma-physio.
+Rotate the model and select an area to open the regional cutaway. Use Circle pain to draw around additional affected areas, or use the accessible area picker. Describe it in your words opens a free-text history.
+The assessment includes 16 illustrated movement demonstrations, daily activity suggestions, choices a clinician may discuss, and questions about medicines to take to a pharmacist. Urgent symptoms take priority over rehabilitation. Ask about my plan continues the guided conversation. The chat runs locally using rules and does not connect to a doctor or language model.

@@ -12,7 +12,7 @@ function ask(step,text,opts=[]){phase=step;quick=opts;tell(text);priorChat=text}
 function patientArea(){return state.selected.join(', ')}
 function rating(text){return text.match(/\b(10|[0-9])\s*(?:\/\s*10|out of (?:ten|10))\b/i)?.[1]}
 function mentioned(text){
- const t=text.toLowerCase().replace(/\blow back\b/g,'lower back').replace(/\bback of (?:my |the )?knee/g,'knee').replace(/\bsore back\b/g,'lower back')
+ const t=text.toLowerCase().replace(/\b(?:no|denies|without) (?:any )?chest pain\b/g,' ').replace(/\blow back\b/g,'lower back').replace(/\bback of (?:my |the )?knee/g,'knee').replace(/\bsore back\b/g,'lower back')
  const found=[]
  for(const root of Object.keys(areas)){
  const alt={Shoulder:'rotator cuff|deltoid',Knee:'kneecap|patella',Neck:'cervical',Foot:'feet|heel|toe',Hand:'finger|thumb',Hip:'buttock|glute',Thigh:'hamstring|quad',Calf:'calves',Abdomen:'stomach|belly',Chest:'chest tightness',Ankle:'achilles','Lower back':'lumbar|low back','Upper arm':'bicep|tricep'}
@@ -127,7 +127,7 @@ function continueMotion(i){
 function sendChat(msg,button=false){
  const input=msg.trim();if(!input)return
  const t=input.toLowerCase().replace(/[’]/g,"'")
- const match=quick.find(x=>x.toLowerCase()===t.toLowerCase().replace(/'/g,'’'))
+ const match=quick.find(x=>x.toLowerCase().replace(/[’]/g,"'")===t)||(!button&&chatAlias(t))||''
  const ans=match||input
  if((phase==='quality'||phase==='history')&&quick.includes(ans)&&!ans.startsWith('Confirm')){
  const key=phase==='quality'?'quality':'history'
@@ -143,10 +143,12 @@ function sendChat(msg,button=false){
  if(confirmed&&!confirmed.length){tell('Choose at least one answer so I know what applies.');return}
  tell(confirmed?confirmed.join(', '):input,true)
  if(!button&&!match)holdStory(symptomRisk(input))
+ if(!button&&phase==='story'&&/\b(?:pain|ache|hurt|sore|stiff)/i.test(input)&&/\b(reflex|drug|tablet|medicine|treat|doctor)\b/i.test(input)){suggested=storyDetails(input)}
  if(phase==='story'){const parsed=storyDetails(input);if(!state.selected.length&&parsed.areas.length)state.selected=parsed.areas;if(parsed.pain!==undefined){state.intensity=Number(parsed.pain);hasPain=true}}
- if(phase==='end'&&storyRisk?.level>=2&&!match)return finishChat()
+ if(phase==='end'&&storyRisk?.level>=2&&!match&&!freeAnswer(input))return finishChat()
  if(storyRisk?.level>=2&&phase!=='end')return finishChat()
  if(risk()?.level===3&&!['end','note'].includes(phase))return finishChat()
+ if((!button&&!match)||(phase==='end'&&['What would a doctor check?','Do’s and don’ts','Pain relief options'].includes(ans))){const answer=freeAnswer(input);if(answer){tell(answer);if(phase!=='end')tell(priorChat);return}}
  if(!match&&/\b(reflex|reflexes)\b/.test(t)){
  tell('A clinician needs to test reflexes and compare both sides. Please don’t strike a tendon or force a joint. I can record what you already noticed about your movement.');if(phase!=='story'){tell(priorChat);return}
  }
@@ -264,7 +266,7 @@ function openChatResult(){
 function startConversation(){
  chatting=true;state.step=1
  if(!chatLog.length){
- ask('story',chatStart)
+ ask('story',chatStart);if(state.custom){tell(state.custom,true);suggested=storyDetails(state.custom);if(risk())finishChat();else askArea()}
  if(state.selected.includes('Chest')||storyRisk?.level>=2)finishChat()
  }else if(storyRisk?.level>=2||risk()?.level>=2)finishChat()
  else if(askedArea&&patientArea()!==askedArea){state.response='';askArea()}
@@ -285,7 +287,7 @@ function drawChat(q){
  q.innerHTML='<div class="chatHeading"><div><h1>Guided chat</h1><p>'+privateGuide+'</p></div>'+action('leaveChat','Use form','chatLink','clipboard-list')+'</div>'+
  '<div class="thread" id="thread" role="log" aria-label="Conversation">'+log+warning+'<div class="replies">'+choices+'</div></div>'+
  '<div class="chatComposer"><div class="chatBelow">'+
- (phase==='story'?'<p class="chatWarning">This guide can miss symptoms. '+action('safety','Check urgent signs','textlink')+' before starting. Leave out identifying details.</p>':'')+
+ (phase==='check'&&!risk()?moveButton(programs[planIndex()].moves[checkNo]):'')+(phase==='end'&&!risk()?.level?action('medHelp','Pain relief options','textlink'):'')+(phase==='story'?'<p class="chatWarning">This guide can miss symptoms. '+action('safety','Check urgent signs','textlink')+' before starting. Leave out identifying details.</p>':'')+
  (phase==='end'?action('chatResult','View next steps','textlink','clipboard-check'):'')+
  '</div><div class="composeBox"><textarea rows="2" maxlength="15000" id="chatText" aria-label="Your message" placeholder="'+(phase==='story'?'Write your story here…':'Type a reply or add detail…')+'">'+esc(draft)+'</textarea><div class="chatActions">'+action('report',state.report?'Report attached':'Add report','textlink',state.report?'file-check-2':'paperclip')+action('chatSend','Send','sendBtn','','aria-label="Send message"')+'</div></div><div class="chatMeta">'+action('safety','Help & safety','textlink','shield-check')+action('restart','Start over','textlink','rotate-ccw')+'</div></div>'
  const th=$('#thread'),latest=$$('.bubble',th).at(-1)

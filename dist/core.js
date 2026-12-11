@@ -3,7 +3,7 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ico=n=>'<svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">'+(icons[n]||'')+'</svg>'
 $$('[data-icon]').forEach(i=>i.outerHTML=ico(i.dataset.icon))
 const main=$('#main'),dialog=$('#modal')
-const fresh=()=>({step:1,selected:[],intensity:5,onset:'',cause:'',quality:[],alerts:[],history:[],age:'',notes:'',report:null,response:'',done:[]})
+const fresh=()=>({step:1,circles:[],custom:'',selected:[],intensity:5,onset:'',cause:'',quality:[],alerts:[],history:[],age:'',notes:'',report:null,response:'',done:[]})
 let state=fresh(),view='assessment',layer='skin',back=0,zoom=1,panX=0,panY=0,spread=false,expanded=false,focusArea='',library='All',libraryQ='',reportJob=0,reportFile='',mode='',drag=null,suppress=false,resultsFrom=4,searchIndex=-1
 const areaNames=Object.keys(areas).flatMap(n=>areas[n][0]?[n,'Left '+n.toLowerCase(),'Right '+n.toLowerCase()]:[n])
 function region(n){const raw=(n||'').replace(/^(Left|Right) /,'');return raw.charAt(0).toUpperCase()+raw.slice(1)}
@@ -11,6 +11,7 @@ const link=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener norefer
 const action=(act,label,cls='secondary',icon='',extra='')=>'<button type="button" class="'+cls+'" data-act="'+act+'" '+extra+'>'+(icon?ico(icon):'')+label+'</button>'
 const tool=(act,name,icon,cls='',disabled=false)=>action(act,'',cls,icon,'title="'+name+'" aria-label="'+name+'" '+(disabled?'disabled':''))
 function currentView(){
+ if(circling)endCircle()
  view=['rehab','anatomy'].includes(location.hash.slice(1))?location.hash.slice(1):'assessment'
  if(dialog.open)dialog.close()
  for(const e of [$('header'),$('footer')])e.inert=false
@@ -46,7 +47,7 @@ function drawPanel(){
 }
 function resetZoom(){zoom=1;panX=panY=0}
 function go(step){
- state.step=step;if(step<4)state.response='';if(step!==5)state.done=[]
+ if(circling)endCircle();state.step=step;if((step===4||step===5)&&engine)viewerState();if(step<4)state.response='';if(step!==5)state.done=[]
  if(step===1&&!mapArea)spread=false
  paint();window.scrollTo(0,0)
  const h=$('h1',main);if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
@@ -57,6 +58,8 @@ function toggleArea(n,fromMap=false){
  const arr=state.selected,root=region(n),remove=arr.includes(n)||(!fromMap&&root===n&&arr.some(t=>region(t)===root))
  state.selected=arr.filter(x=>!(x===n||x===root||(root===n&&region(x)===root)))
  if(!remove)state.selected.push(n)
+ else state.circles=state.circles.map(loop=>loop.filter(p=>state.selected.includes(p.name))).filter(loop=>loop.length)
+ syncPain()
  if(!fromMap&&!remove){
  if(['Calf','Upper back','Lower back'].includes(root))back=1
  if(['Abdomen','Chest','Groin','Shin'].includes(root))back=0
@@ -93,11 +96,11 @@ function attach(){
 }
 const err=()=>'<p id="err" class="error" tabindex="-1" role="alert"></p>'
 function stepOne(){
- return '<div class="introTop">'+stepLabel(1)+action('startChat',chatLog.length?'Resume chat':'Guided chat','chatLink','messages-square')+'</div>'+intro('Where does it hurt?','Tap the body to explore its layers, or choose an area below.')+
+ return '<div class="introTop">'+stepLabel(1)+action('startChat',chatLog.length?'Resume chat':'Guided chat','chatLink','messages-square')+'</div>'+intro('Where does it hurt?','Circle every sore spot, tap to explore the layers, or choose an area below.')+
  '<div class="select-area"><div class="search"><div class="searchbox">'+ico('search')+'<div id="picked" class="chips picked"></div><input id="lookup" aria-label="Search body areas" role="combobox" autocomplete="off" aria-autocomplete="list" aria-controls="matches" aria-expanded="false" placeholder="Search for a body area">'+tool('dropdown','Show body areas','chevron-down')+'</div><div id="matches" class="matches" role="listbox" aria-label="Body areas" aria-multiselectable="true" hidden></div></div></div>'+
  '<div class="common"><div class="group-title">Common areas</div><div class="chips" id="common"></div></div>'+
  '<div class="intensity"><div class="title-row"><label class="group-title" for="pain">Pain intensity</label><output for="pain" class="score"><b id="score">'+state.intensity+'</b> / 10</output></div><input type="range" min="0" max="10" id="pain" style="--filled:'+(state.intensity*10)+'%" value="'+state.intensity+'"><div class="scale"><span>0 &nbsp; No pain</span><span>Worst pain &nbsp; 10</span></div></div>'+
- attach()+'<div class="continue">'+err()+action('next','Continue','primary full')+'</div>'
+ '<div class="extras">'+action('customNote',state.custom?'Edit your description':'Describe it in your words','moreNote','notebook-text')+attach()+'</div><div class="continue">'+err()+action('next','Continue','primary full')+'</div>'
 }
 function choices(key,title,opts,multi=false,stack=false){
  const selected=o=>multi?state[key].includes(o):state[key]===o
@@ -124,7 +127,7 @@ function stepFour(){
  '<div class="notice">'+ico('info')+'<div>Stay within an easy range. Stop immediately if symptoms increase, or skip this check.</div></div>'+movement(prog.moves[0])+
  choices('response','How did that feel?',responses,false,true)+actions('See my guidance')
 }
-const movement=m=>'<div class="movement"><h3>'+m[0]+'</h3><ol>'+m.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ol></div>'
+const movement=m=>'<div class="movement"><h3>'+m[0]+'</h3>'+moveButton(m)+'<ol>'+m.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ol></div>'
 
 
 

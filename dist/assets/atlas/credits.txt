@@ -21,3 +21,4 @@ Full terms in CC-BY-SA-4.0.txt
 https://creativecommons.org/licenses/by/4.0/
 
 The viewer includes Three.js and fflate under the MIT licence. See three.txt and fflate.txt in this folder. No endorsement by the source projects is implied.
+Prototype modifications include a common athletic-proportion adjustment across tissue systems and surface highlighting of user markings. Cutaways, colours, and proportions are illustrative and are not patient-specific.

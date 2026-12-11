@@ -47,9 +47,9 @@ function resultView(){
  const plan=r?'<div class="notice danger level'+r.level+'">'+ico('triangle-alert')+'<div><strong>'+care(r.level)[1]+'</strong><p>'+r.reason+'</p></div></div><p>Pause exercises and movement checks. '+(r.level===1?'If symptoms worsen or warning signs develop, seek urgent care.':'Do not wait to finish this assessment or collect paperwork before getting help.')+'</p>'+action('safety','Review warning signs','textlink','shield-alert'):
  '<div class="notice">'+ico('shield-check')+'<p>Discuss these suggestions with a doctor or physiotherapist. A comfortable movement cannot rule out an injury.</p></div><div><h2>Day-to-day care</h2><ul>'+advice().map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'+
  '<div><h2>Gentle movements</h2><p class="subtitle">If your clinician agrees, try one movement for 2 or 3 easy repetitions. Rest between attempts.</p></div>'+
- prog.moves.map((m,i)=>'<details class="exercise" '+(i===0?'open':'')+'><summary>'+m[0]+ico('chevron-down')+'</summary><ol>'+m.slice(1).map(t=>'<li>'+t+'</li>').join('')+'</ol>'+action('done',state.done.includes(i)?'Completed':'Mark complete','textlink','circle-check','data-num="'+i+'" aria-pressed="'+state.done.includes(i)+'"')+'</details>').join('')+
+ prog.moves.map((m,i)=>'<details class="exercise" '+(i===0?'open':'')+'><summary>'+m[0]+ico('chevron-down')+'</summary>'+moveButton(m)+'<ol>'+m.slice(1).map(t=>'<li>'+t+'</li>').join('')+'</ol>'+action('done',state.done.includes(i)?'Completed':'Mark complete','textlink','circle-check','data-num="'+i+'" aria-pressed="'+state.done.includes(i)+'"')+'</details>').join('')+
  '<p>'+stopLine+'</p><div><h3>Building back up</h3><p class="subtitle">'+prog.later+'</p></div>'+link(sources[idx],'See the NHS inform movement guide')
- return start+summary+plan+ (state.report?'<div class="report-note">'+ico('file-check-2')+'Report reviewed for keywords. '+action('viewReport','View text','textlink')+'</div>':'')+
+ return start+summary+(r?plan+carePlan(r):carePlan(r)+plan)+clinicianPlan(r)+action('askPlan','Ask about my plan','primary full','messages-square')+disclaimer+ (state.report?'<div class="report-note">'+ico('file-check-2')+'Report reviewed for keywords. '+action('viewReport','View text','textlink')+'</div>':'')+
  '<div class="navend"><p class="hint">General guidance only. Your doctor can examine you and advise on treatment.</p>'+(chatLog.length?action('startChat','Return to chat','secondary full','messages-square'):'')+action('download','Download visit summary','primary full','download')+'<div class="title-row">'+action('edit','Review answers','textlink')+action('restart','Start over','textlink','rotate-ccw')+'</div></div>'
 }
 function next(){
@@ -96,10 +96,13 @@ function saveSummary(){
  const v=state[key];if(v.length)lines.push(label+' — '+(Array.isArray(v)?v.join(', '):v))
  }
  if(chatLog.length)lines.push('', 'Guided conversation',...chatLog.map(x=>(x.user?'You — ':'Guide — ')+x.text),'')
+ if(state.custom)lines.push('Your description — '+state.custom)
+ if(state.circles?.length)lines.push('Pain marks — '+state.circles.map((l,i)=>'Circle '+(i+1)+' ('+l.map(p=>p.name).join(', ')+')').join(', '))
  if(state.report)lines.push('Report available — '+state.report.name,'Bring the original report. Its full text is omitted for privacy.')
  lines.push('','Next steps')
  if(r)lines.push(care(r.level).join('. '),r.reason,'Pause exercise until medically assessed.')
  else{let p=programs[planIndex()];lines.push(...advice(),'Discuss these movements with your clinician before trying them.',...p.moves.map(m=>m.join(' · ')),stopLine,p.later,sources[planIndex()])}
+ lines.push('','At your appointment','Ask what the examination suggests, whether you need any tests, which exercises are safe and which medicines fit your history.','General guidance only. Get a clinical assessment for diagnosis and treatment.')
  const url=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/plain;charset=utf-8'})),a=document.createElement('a')
  a.href=url;a.download='Forma-visit-summary.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }

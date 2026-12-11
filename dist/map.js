@@ -55,7 +55,7 @@ function mapEvent(type,d){
  return
  }
  if(type==='ready'||type==='selected'){
- model=d;loading=false;load.innerHTML=''
+ model=d;syncPain();loading=false;load.innerHTML=''
  if(view==='rehab')return
  mapTools();if(view==='anatomy')drawPanel()
  }
@@ -82,11 +82,12 @@ function mapTools(){
  const browse=action('browse3d',plain&&m.mode==='skin'?'Layers':'Structures','atlas-browse','layers-3')
  bar.innerHTML=top+(!single?browse:'')+(plain?layersUI:'')+labels+cap+
  (!single?action('explode3d',split?'Reassemble':'Exploded view','explode '+(split?'on':''),split?'fold-horizontal':'unfold-horizontal','aria-pressed="'+split+'"'):'')+
- zoomers+selected+(split?'<label class="spacing">Spacing<input aria-label="Layer spacing" type="range" id="space3d" min="0" max="100" value="100"></label>':'')+(plain&&!chosen?'<div class="drag-hint">'+ico('rotate-3d')+' Drag to rotate</div>':'')+
+ zoomers+selected+(view==='assessment'&&state.step===1&&plain&&m.mode==='skin'?circleControls():'')+(split?'<label class="spacing">Spacing<input aria-label="Layer spacing" type="range" id="space3d" min="0" max="100" value="100"></label>':'')+(plain&&!chosen?'<div class="drag-hint">'+ico('rotate-3d')+' Drag to rotate</div>':'')+
  (!split&&!plain&&!single?'<div class="layerChip">'+esc(systems[m.mode])+'</div>':'')+
  ''
 }
 function setModelLayer(k){
+ if(circling)endCircle()
  if(dialog.open)dialog.close()
  viewerState(mapArea,k,false,true)
 }
@@ -110,12 +111,12 @@ function handleAtlas(b){
  case 'mark3d':if(focusArea&&!state.selected.includes(focusArea)){toggleArea(focusArea,true);mapTools();if(chatting)chatMapChange()}break
  case 'retry3d':if(engine)viewerState(mapArea,layer,spread);else location.reload();break
  case 'face3d':back=Number(side);engine.orient(!!back);mapTools();break
- case 'home3d':lastHit='';viewerState();break
+ case 'home3d':if(circling)endCircle();lastHit='';viewerState();break
  case 'zoomIn3d':engine.magnify(1.35);break
  case 'zoomOut3d':engine.magnify(1/1.35);break
  case 'recenter3d':engine.reset(!!back);break
  case 'system3d':setModelLayer(value);break
- case 'explode3d':viewerState(mapArea,'skin',!spread,true);break
+ case 'explode3d':if(circling)endCircle();viewerState(mapArea,'skin',!spread,true);break
  case 'browse3d':browseAtlas();break
  case 'isolate3d':engine.isolate(!model.alone);break
  case 'deselect3d':engine.select(-1);break

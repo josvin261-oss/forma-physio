@@ -1,11 +1,13 @@
 import * as T from 'three'
 import {gunzipSync} from 'fflate'
 import {tailor} from './shorts.js'
+import {shape} from './athlete.js'
+import {circlePatch,tintPain} from './pain.js'
 import {software} from './software.js'
 const V=T.Vector3,clamp=T.MathUtils.clamp
 const catalogs={},pending={}
-const vtx='uniform float boost;varying vec3 pos, N, tint; attribute vec3 dye; void main(){pos=position;N=normalMatrix*normal;tint=dye;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*boost,1.);}'
-const frag='varying vec3 pos,N,tint;uniform vec3 low,high;uniform float skin,selected;uniform vec3 spot;void main(){if(any(lessThan(pos,low))||any(greaterThan(pos,high)))discard;vec3 n=normalize(N);vec3 c=tint;if(skin>0.5 && pos.y<1.036 && pos.y>.696 && abs(pos.x)<.19){c=vec3(.077,.321,.244);if(abs(pos.x)>.172&&pos.y<.93)c*=1.22;if(pos.y>1.011||pos.y<.711)c*=.76;}vec3 light=normalize(vec3(-.47,.73,.67));float diffuse=dot(n,light);float soft=clamp((diffuse+.48)/1.48,0.,1.);float k=.555+.51*soft+.05*n.y+.08*max(n.z,0.);vec3 bounce=vec3(.40,.49,.46)*.26*max(0.,-n.x*.4-n.y*.66+.18);vec3 edge=vec3(.125,.165,.157)*pow(1.-abs(n.z),3.)*max(0.,n.x+.24);vec3 tone=c*(k+bounce)+vec3(.112,.091,.078)*pow(max(0.,dot(n,normalize(vec3(-.31,.41,.86)))),14.)+edge;if(skin>.5&&spot.y>0.){float d=length(pos-spot);float line=1.-smoothstep(.0025,.0045,abs(d-.025));tone=mix(tone,vec3(.085,.69,.435),.42*(1.-smoothstep(0.,.065,d))+.7*line);}if(selected>.5)tone=mix(tone,vec3(.10,.75,.48)*(.8+.35*diffuse),.86);gl_FragColor=vec4(tone,1.);}'
+const vtx='attribute float pain;varying float marked;uniform float boost;varying vec3 pos, N, tint; attribute vec3 dye; void main(){marked=pain;pos=position;N=normalMatrix*normal;tint=dye;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*boost,1.);}'
+const frag='varying float marked;varying vec3 pos,N,tint;uniform vec3 low,high;uniform float skin,selected;uniform vec3 spot;void main(){if(any(lessThan(pos,low))||any(greaterThan(pos,high)))discard;vec3 n=normalize(N);vec3 c=tint;if(skin>0.5 && pos.y<1.036 && pos.y>.696 && abs(pos.x)<.19){c=vec3(.077,.321,.244);if(abs(pos.x)>.172&&pos.y<.93)c*=1.22;if(pos.y>1.011||pos.y<.711)c*=.76;}vec3 light=normalize(vec3(-.47,.73,.67));float diffuse=dot(n,light);float soft=clamp((diffuse+.48)/1.48,0.,1.);float k=.555+.51*soft+.05*n.y+.08*max(n.z,0.);vec3 bounce=vec3(.40,.49,.46)*.26*max(0.,-n.x*.4-n.y*.66+.18);vec3 edge=vec3(.125,.165,.157)*pow(1.-abs(n.z),3.)*max(0.,n.x+.24);vec3 tone=c*(k+bounce)+vec3(.112,.091,.078)*pow(max(0.,dot(n,normalize(vec3(-.31,.41,.86)))),14.)+edge;if(skin>.5&&spot.y>0.){float d=length(pos-spot);float line=1.-smoothstep(.0025,.0045,abs(d-.025));tone=mix(tone,vec3(.085,.69,.435),.42*(1.-smoothstep(0.,.065,d))+.7*line);}if(skin>.5&&marked>.01)tone=mix(tone,vec3(.87,.23,.115)*(.86+.2*diffuse),.67*marked);if(selected>.5)tone=mix(tone,vec3(.10,.75,.48)*(.8+.35*diffuse),.86);gl_FragColor=vec4(tone,1.);}'
 function entry(key,label,g,kind){
  g.computeBoundingBox();g.computeBoundingSphere()
  const uniforms={spot:{value:new V(0,-3,0)},boost:{value:0},low:{value:new V(-2,-2,-2)},high:{value:new V(2,2,2)},skin:{value:key==='skin'?1:0},selected:{value:0}}
@@ -41,14 +43,15 @@ async function load(key){
  return entry(key,label,g,kind)
  })
  if(key==='skin')tailor(arr[0].geometry)
+ for(const mesh of arr)shape(mesh.geometry,key)
 
  return catalogs[key]=arr
  })().finally(()=>delete pending[key])
 }
 // Anatomical left is +X. Bounds in millimetres allow a small margin either side of a joint.
 const bounds={
- Head:[-112,112,1503,1724], Neck:[-81,81,1415,1532], Shoulder:[86,246,1284,1458],
- 'Upper arm':[145,262,1150,1332], Elbow:[163,291,1032,1187], Forearm:[186,307,927,1113],
+ Head:[-112,112,1503,1724], Neck:[-81,81,1415,1532], Shoulder:[86,275,1284,1458],
+ 'Upper arm':[145,295,1150,1332], Elbow:[163,321,1032,1187], Forearm:[186,307,927,1113],
  Wrist:[209,338,843,974], Hand:[200,355,690,886],
  Chest:[-155,155,1130,1429,-18,159], Abdomen:[-152,152,958,1174,-20,160],
  'Upper back':[-156,156,1133,1442,-160,18], 'Lower back':[-152,152,919,1174,-165,20],
@@ -246,7 +249,7 @@ export function createAtlas(canvas,notify){
  const f={ArrowLeft:()=>spin(-.23,0),ArrowRight:()=>spin(.23,0),ArrowDown:()=>spin(0,.18),ArrowUp:()=>spin(0,-.18),Home:()=>reset(),'+':()=>magnify(1.2),'=':()=>magnify(1.2),'-':()=>magnify(1/1.2)}[e.key]
  if(f){e.preventDefault();f()}
  }
- return {show,info,reset,orient,magnify,isolate,select,size,spin,space:n=>{target.gap=n;wake()}}
+ return {patch:points=>circlePatch(!area&&!split&&mode==='skin'?current[0]:null,cam,canvas,points,locate),marks:(m,n)=>{tintPain(catalogs.skin?.[0],m,n,locate);wake()},show,info,reset,orient,magnify,isolate,select,size,spin,space:n=>{target.gap=n;wake()}}
 }
 window.createAtlas=createAtlas
 

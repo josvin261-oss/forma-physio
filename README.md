@@ -1,9 +1,17 @@
 # Forma Physio
 
-[Open the prototype](https://forma-physio-journey.confidentberry32.chatgpt.site/)
+[Open the public prototype](https://forma-physio-journey.confidentberry32.chatgpt.site/) · [Netlify preview](https://preeminent-rolypoly-4b9581.netlify.app/) · [Source on GitHub](https://github.com/josvin261-oss/forma-physio)
 
-For a quick Netlify deploy, drag the dist folder into Netlify Drop. For Git deployment, import this repository and use the included netlify.toml. No build command or API key is needed.
+Rotate the 3D skin model, circle sore spots or use the area picker. Select a region to explore its layers. Describe your symptoms in your own words and answer the history and safety questions. You can also attach a report for local text extraction and review the result before using it.
 
-Run locally with Node.js by entering `node serve.cjs`. See README.txt for usage and anatomy credits.
+The care plan includes daily activity tips, illustrated movement guides, and questions to discuss with a doctor or pharmacist. There are 16 movement demonstrations across eight rehabilitation groups. Urgent warning signs redirect the assessment to medical care. Follow-up chat runs in the browser with predefined rules.
 
-This educational prototype uses local guided questions. It cannot diagnose, prescribe or replace an examination.
+## Run or deploy
+
+Run `node serve.cjs` and open the printed address. No API key or build is needed. To deploy to Netlify, import this repository using the included `netlify.toml`, or drop the contents of `dist` as a deployable folder. The Netlify preview is a separate manual deployment.
+
+## Clinical and privacy limits
+
+The teaching model and assessment have not been clinically validated. They cannot diagnose, prescribe, interpret medical images or clear someone to exercise. Report text is processed in the browser. Exercise and medication information is educational and needs individual clinical confirmation.
+
+See [the usage guide](README.txt) and [anatomy credits](dist/assets/atlas/credits.txt) for details.

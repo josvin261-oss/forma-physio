@@ -22,10 +22,12 @@ export function software(canvas){
  const div=n instanceof Int8Array?127:1,nx=n[j]/div,ny=n[j+1]/div,nz=n[j+2]/div
  const l=(nx*mat[0]+ny*mat[4]+nz*mat[8])*(-.21)+(nx*mat[1]+ny*mat[5]+nz*mat[9])*.28+(nx*mat[2]+ny*mat[6]+nz*mat[10])*.30+.745
  if(ghost){verts[k+2]-=5;verts[k+3]=193+l*29;verts[k+4]=212+l*23;verts[k+5]=205+l*25;continue}
+ const pain=g.attributes.pain?.array[j/3]||0
  const shorts=skin&&y<1.036&&y>.696&&Math.abs(x)<.19
  verts[k+3]=(sel?35:shorts?23:color[j])*l
  verts[k+4]=(sel?225:shorts?87:color[j+1])*l
  verts[k+5]=(sel?143:shorts?66:color[j+2])*l
+ if(pain&&skin){const t=pain*.00265;for(let h=0;h<3;h++)verts[k+3+h]=verts[k+3+h]*(1-t)+[223,60,34][h]*l*t}
  }
  const clipped=obj.userData.cut
  for(let i=0;i<ind.length;i+=3){

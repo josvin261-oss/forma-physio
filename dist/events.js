@@ -60,7 +60,7 @@ function saveReport(){
  dialog.close();if(chatting)chatReportChanged();drawPanel()
 }
 function resetAll(){
- state=fresh();clearConversation();viewerState();back=0;layer='skin';spread=false;resetZoom();resultsFrom=4;reportFile=''
+ if(circling)endCircle();state=fresh();clearConversation();viewerState();back=0;layer='skin';spread=false;resetZoom();resultsFrom=4;reportFile=''
  dialog.close();go(1)
 }
 function full(){
@@ -70,6 +70,7 @@ function full(){
 }
 function doAction(b){
  const {act,value,num}=b.dataset
+ if(extraAction(b))return
  if(act.endsWith('3d'))return handleAtlas(b)
  if(['startChat','leaveChat','sayChat','chatResult','chatBack','chatSend'].includes(act))return handleChat(b)
  switch(act){
