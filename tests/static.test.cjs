@@ -24,3 +24,15 @@ test('all anatomy files decompress and contain a nonempty mesh catalog',()=>{
   for(const mesh of meshes){assert.equal(typeof mesh[0],'string');assert(mesh[1]>0,name)}
  }
 })
+
+test('changing region or editing selected areas releases the pain drawing overlay',()=>{
+ const overlay={active:false,remove(){this.active=false}}
+ const document={querySelector(s){return s==='#drawPain'&&overlay.active?overlay:s==='#live'?{}:null},querySelectorAll(){return []},addEventListener(){}}
+ const context=vm.createContext({document,atlas:{},areas:{Knee:[1,0,'knee']},icons:{}})
+ for(const name of ['core.js','map.js','care.js'])vm.runInContext(read(path.join(dist,name)),context)
+ const run=code=>vm.runInContext(code,context)
+ overlay.active=true;run("circling=true;viewerState('Left knee','skin',true)")
+ assert.equal(overlay.active,false);assert.equal(run('circling'),false)
+ overlay.active=true;run("circling=true;state.selected=['Left knee'];toggleArea('Left knee')")
+ assert.equal(overlay.active,false);assert.equal(run('state.selected.length'),0)
+})

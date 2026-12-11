@@ -54,6 +54,7 @@ function go(step){
  const h=$('h1',main);if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
 function toggleArea(n,fromMap=false){
+ if(circling)endCircle()
  if(view==='anatomy'){focusArea=n;drawPanel();drawViewer();return}
  if(state.step!==1)return
  const arr=state.selected,root=region(n),remove=arr.includes(n)||(!fromMap&&root===n&&arr.some(t=>region(t)===root))

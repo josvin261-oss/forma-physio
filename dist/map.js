@@ -6,6 +6,7 @@ const sysInfo={
  organs:['Internal organs','Inspect a selection of organs in the head and torso. A medical examination is needed to assess pain here.'],...atlas}
 let engine=null,model=null,desired='',mapArea='',lastHit='',loading=false
 function viewerState(area='',key='skin',open=false,keep=false){
+ if(circling)endCircle()
  mapArea=area;layer=key;spread=open
  if(area)focusArea=area
  else if(!keep)focusArea=''
