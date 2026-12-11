@@ -284,7 +284,7 @@ function drawChat(q){
  const selected=multi&&state[phase]?.includes(s)
  return action('sayChat',esc(s),'quick'+(selected?' marked':'')+(/^(Confirm |View next|Cleared and|Yes, that|Guide me)/.test(s)?' confirm':'')+(phase==='pain'?' num':''),'','data-value="'+esc(s)+'"'+(multi&&!s.startsWith('Confirm')?' aria-pressed="'+!!selected+'"':''))
  }).join('')
- q.innerHTML='<div class="chatHeading"><div><h1>Guided chat</h1><p>'+privateGuide+'</p></div>'+action('leaveChat','Use form','chatLink','clipboard-list')+'</div>'+
+ q.innerHTML='<div class="chatHeading"><div><h1>Guided chat</h1><p>'+privateGuide+'</p></div>'+'<div class="entryLinks"><button class="vEnter" type="button" data-voice>Call Forma</button>'+action('leaveChat','Use form','chatLink','clipboard-list')+'</div>'+'</div>'+
  '<div class="thread" id="thread" role="log" aria-label="Conversation">'+log+warning+'<div class="replies">'+choices+'</div></div>'+
  '<div class="chatComposer"><div class="chatBelow">'+
  (phase==='check'&&!risk()?moveButton(programs[planIndex()].moves[checkNo]):'')+(phase==='end'&&!risk()?.level?action('medHelp','Pain relief options','textlink'):'')+(phase==='story'?'<p class="chatWarning">This guide can miss symptoms. '+action('safety','Check urgent signs','textlink')+' before starting. Leave out identifying details.</p>':'')+

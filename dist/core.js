@@ -96,7 +96,7 @@ function attach(){
 }
 const err=()=>'<p id="err" class="error" tabindex="-1" role="alert"></p>'
 function stepOne(){
- return '<div class="introTop">'+stepLabel(1)+action('startChat',chatLog.length?'Resume chat':'Guided chat','chatLink','messages-square')+'</div>'+intro('Where does it hurt?','Circle every sore spot, tap to explore the layers, or choose an area below.')+
+ return '<div class="introTop">'+stepLabel(1)+'<span class="entryLinks"><button class="vEnter" type="button" data-voice>Call Forma</button>'+action('startChat',chatLog.length?'Resume chat':'Guided chat','chatLink','messages-square')+'</span></div>'+intro('Where does it hurt?','Circle every sore spot, tap to explore the layers, or choose an area below.')+
  '<div class="select-area"><div class="search"><div class="searchbox">'+ico('search')+'<div id="picked" class="chips picked"></div><input id="lookup" aria-label="Search body areas" role="combobox" autocomplete="off" aria-autocomplete="list" aria-controls="matches" aria-expanded="false" placeholder="Search for a body area">'+tool('dropdown','Show body areas','chevron-down')+'</div><div id="matches" class="matches" role="listbox" aria-label="Body areas" aria-multiselectable="true" hidden></div></div></div>'+
  '<div class="common"><div class="group-title">Common areas</div><div class="chips" id="common"></div></div>'+
  '<div class="intensity"><div class="title-row"><label class="group-title" for="pain">Pain intensity</label><output for="pain" class="score"><b id="score">'+state.intensity+'</b> / 10</output></div><input type="range" min="0" max="10" id="pain" style="--filled:'+(state.intensity*10)+'%" value="'+state.intensity+'"><div class="scale"><span>0 &nbsp; No pain</span><span>Worst pain &nbsp; 10</span></div></div>'+
