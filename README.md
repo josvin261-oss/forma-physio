@@ -8,7 +8,7 @@ The care plan includes daily activity tips, illustrated movement guides, and que
 
 ## Call Forma
 
-Choose **Call Forma**, start the call and allow the microphone. English speech is transcribed on your device with a bundled Whisper model. The guide reads replies using a local English voice when available and always shows captions. You can mute, repeat a question, edit a transcript, type, or end the call. Safety and movement-clearance answers require confirmation. No API key is needed. The first voice call downloads about 55 MB of speech resources. See the [speech model and software credits](dist/assets/voice/NOTICE.txt).
+Choose **Call Forma**, start the call and allow the microphone. English speech is transcribed on your device with a bundled Whisper model. The guide reads replies using a local English voice when available and always shows captions. You can mute, repeat a question, edit a transcript, type, or end the call. Safety and movement-clearance answers require confirmation. No API key is needed. The first private call downloads about 55 MB of speech resources. For a quicker start on supported browsers, explicitly choose browser voice. The browser may send audio to its own recognition service in that mode. See the [speech model and software credits](dist/assets/voice/NOTICE.txt).
 
 ## Run or deploy
 
@@ -19,4 +19,5 @@ Run `node serve.cjs` and open the printed address. No API key or build is needed
 The teaching model and assessment have not been clinically validated. They cannot diagnose, prescribe, interpret medical images or clear someone to exercise. Report text is processed in the browser. Exercise and medication information is educational and needs individual clinical confirmation.
 
 See [the usage guide](README.txt) and [anatomy credits](dist/assets/atlas/credits.txt) for details.
+
 

@@ -15,7 +15,7 @@ env.backends.onnx.wasm.wasmPaths=base;env.backends.onnx.wasm.numThreads=1;env.ba
 let ready
 self.onmessage=async({data})=>{
  try{
-  ready??=pipeline('automatic-speech-recognition','whisper',{local_files_only:true,quantized:true, progress_callback:e=>{if(e.status==='initiate')self.postMessage({type:'loading',file:e.file})}})
+  ready??=pipeline('automatic-speech-recognition','whisper',{local_files_only:true,quantized:true, progress_callback:e=>{if(e.status==='initiate')self.postMessage({type:'loading',file:e.file});if(e.status==='progress'&&e.total>1000000&&Math.floor(e.progress/10)!==self.lastPct){self.lastPct=Math.floor(e.progress/10);self.postMessage({type:'progress',percent:Math.min(100,e.progress)})}}})
   const pipe=await ready
   if(data.type==='init'){self.postMessage({type:'ready'});return}
   if(data.type!=='audio')return

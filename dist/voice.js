@@ -15,7 +15,7 @@ function drawChoices(){
  for(const choice of quick){const b=document.createElement('button');b.type='button';b.textContent=choice;b.className='vChoice';if(['quality','history'].includes(phase))b.setAttribute('aria-pressed',String(!!state[phase]?.includes(choice)));b.addEventListener('click',()=>submit(choice,true));q.append(b)}
  text('voicePrompt',latest());text('voiceFlags',safe());$v('voiceFlags').hidden=!safe()
 }
-function stopAudio(s){s.chan++;if(s.timer)clearTimeout(s.timer);s.timer=null;s.tts=null;window.speechSynthesis?.cancel();s.node?.port.postMessage('pause');s.stream?.getAudioTracks().forEach(t=>t.enabled=false)}
+function stopAudio(s){s.chan++;if(s.rec){const r=s.rec;s.rec=null;r.onresult=r.onend=r.onerror=null;try{r.abort()}catch{}}if(s.timer)clearTimeout(s.timer);s.timer=null;s.tts=null;window.speechSynthesis?.cancel();s.node?.port.postMessage('pause');s.stream?.getAudioTracks().forEach(t=>t.enabled=false)}
 function dispose(s){if(!s)return;stopAudio(s);s.worker?.terminate();s.worker=null;s.stream?.getTracks().forEach(t=>t.stop());s.stream=null;s.node?.disconnect();s.source?.disconnect();s.gain?.disconnect();s.ctx?.close().catch(()=>{});s.ctx=null;s.node=null;s.ready=false}
 function end(){if(!call)return;const s=call;call=null;dispose(s);const d=getDialog();if(d.open)d.close();d.replaceChildren();if(trigger?.isConnected)trigger.focus({preventScroll:true});trigger=null}
 function open(button){
@@ -24,14 +24,16 @@ function open(button){
  if(!chatting){if(view==='assessment'&&state.step===5){extraAction({dataset:{act:'askPlan'}})}else startConversation()}
  const s=call={chan:0,turn:0,ready:false,muted:false,started:false,problem:false}
  const d=getDialog();d.innerHTML='<div class="vTop"><span class="vBrand"><span class="vDot"></span> Forma voice</span><button class="vClose" id="vClose" type="button" aria-label="Close voice call">×</button></div><h2 id="vTitle">Call Forma</h2><p class="vSub">Talk through what hurts, one question at a time.</p><div class="vStatus"><div class="vOrb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div><strong id="voiceState" role="status"></strong><small id="voiceHint"></small></div></div><div class="vSetup" id="vSetup"><p><b>Private English speech recognition.</b> The first call downloads about 55 MB of speech tools. Audio is processed on this device and discarded after transcription. Replies use an available local voice or captions.</p><p>Forma is a guided assessment. It cannot call emergency services or diagnose an injury.</p><label><input id="vAuto" type="checkbox" checked> Send routine spoken replies automatically</label><button id="vStart" class="primary full" type="button">Start voice call</button></div><section id="vConversation" hidden><div class="vCaption"><span>FORMA</span><p id="voicePrompt"></p><p id="voiceFlags" hidden></p></div><div id="voiceChoices" aria-label="Suggested answers"></div><label class="vLabel" for="voiceReply">Your reply</label><div class="vCompose"><textarea id="voiceReply" rows="2" maxlength="3000" placeholder="Speak when listening, or type here."></textarea><button type="button" id="voiceSend">Send reply</button></div><p id="vReview" class="vReview" role="status"></p><div class="vControls"><button id="voiceMute" type="button" hidden>Mute microphone</button><button id="voiceFinish" type="button" hidden>Finish speaking</button><button id="voiceRepeat" type="button" hidden>Repeat question</button><button id="vRetry" type="button" hidden>Retry microphone</button><button id="vEnd" type="button" class="vEnd">End call</button></div></section>'
+ if(window.SpeechRecognition||window.webkitSpeechRecognition){
+ const box=document.createElement('div');box.className='vFast';const btn=document.createElement('button');btn.type='button';btn.className='secondary full';btn.textContent='Use browser voice instead';btn.onclick=()=>fastCall(s);const info=document.createElement('small');info.textContent='Starts without the model download. Your browser may send microphone audio to its speech provider. Choose this only if you agree.';box.append(info,btn);$v('vSetup').append(box)}
  d.showModal();stateOf(s,'Ready to call','Microphone is off.');$v('vClose').onclick=end;$v('vEnd').onclick=end;$v('vStart').onclick=()=>start(s);$v('vRetry').onclick=()=>start(s);$v('voiceSend').onclick=()=>submit($v('voiceReply').value,false);$v('voiceReply').onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit($v('voiceReply').value,false)}}
- $v('voiceReply').oninput=()=>{if(s.state==='Listening'&&$v('voiceReply').value.trim()){stopAudio(s);stateOf(s,'Review reply','Edit your words, then send.')}};$v('voiceRepeat').onclick=()=>speak(s);$v('voiceFinish').onclick=()=>s.node?.port.postMessage('finish')
+ $v('voiceReply').oninput=()=>{if(s.state==='Listening'&&$v('voiceReply').value.trim()){stopAudio(s);stateOf(s,'Review reply','Edit your words, then send.')}};$v('voiceRepeat').onclick=()=>speak(s);$v('voiceFinish').onclick=()=>{if(s.rec){try{s.rec.stop()}catch{}}else s.node?.port.postMessage('finish')}
  $v('voiceMute').onclick=()=>{s.muted=!s.muted;s.turn++;stopAudio(s);if(s.muted)stateOf(s,'Muted','Type or choose an answer while muted.');else if(s.ready&&!$v('voiceReply').value.trim())listen(s);else if(s.ready)stateOf(s,'Review reply','Send your reply to continue.');else stateOf(s,'Preparing','Loading private speech tools…')}
  d.oncancel=e=>{e.preventDefault();end()};d.onclose=()=>{if(call===s)end()}
 }
 function failure(s,message){if(call!==s)return;dispose(s);s.problem=true;s.started=false;stateOf(s,'Microphone off',message);$v('vRetry').hidden=false}
 async function start(s){
- if(call!==s)return;dispose(s);s.problem=false;s.muted=false;s.started=true;s.auto=$v('vAuto').checked;$v('vSetup').hidden=true;$v('vConversation').hidden=false;$v('vRetry').hidden=true;drawChoices();stateOf(s,'Preparing','Allow access to your microphone.');if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.Worker||!window.AudioContext){failure(s,'This browser cannot start private voice. Open the site directly in a current browser, or type below.');return}
+ if(call!==s)return;dispose(s);s.native=false;s.problem=false;s.muted=false;s.started=true;s.auto=$v('vAuto').checked;$v('vSetup').hidden=true;$v('vConversation').hidden=false;$v('vRetry').hidden=true;drawChoices();stateOf(s,'Preparing','Allow access to your microphone.');if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.Worker||!window.AudioContext){failure(s,'This browser cannot start private voice. Open the site directly in a current browser, or type below.');return}
  try{
  const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})
  if(call!==s){stream.getTracks().forEach(t=>t.stop());return}
@@ -40,7 +42,7 @@ async function start(s){
  s.source=ctx.createMediaStreamSource(stream);s.node=new AudioWorkletNode(ctx,'forma-voice-input');s.gain=ctx.createGain();s.gain.gain.value=0;s.source.connect(s.node).connect(s.gain).connect(ctx.destination)
  s.worker=new Worker('assets/voice/listen.worker.mjs',{type:'module'});stateOf(s,'Preparing','Loading the on-device Whisper speech model…')
  s.worker.onerror=()=>failure(s,'The speech model could not load. Retry on a supported device, or type below.')
- s.worker.onmessage=({data})=>{if(call!==s)return;if(data.type==='ready'){s.ready=true;if(s.muted)stateOf(s,'Muted','Unmute to speak.');else speak(s)}
+ s.worker.onmessage=({data})=>{if(call!==s)return;if(data.type==='loading'&&!s.ready&&!s.muted){const file=String(data.file||'');text('voiceHint',file.includes('onnx')?'Downloading speech model weights. The first call may take a few minutes. You can type while it loads.':'Preparing the on-device speech engine…');return}if(data.type==='progress'&&!s.ready&&!s.muted){text('voiceHint','Loading speech files · '+Math.round(data.percent)+'% of the current file');return}if(data.type==='ready'){s.ready=true;if(s.muted)stateOf(s,'Muted','Unmute to speak.');else speak(s)}
  else if(data.type==='text'){if(data.turn!==s.turn||s.muted)return;receive(s,data.text)}
  else if(data.type==='error')failure(s,data.message)}
  s.node.port.onmessage=({data})=>{if(call!==s||s.muted||s.state!=='Listening')return
@@ -56,8 +58,16 @@ function resample(x,rate){
  for(let i=0;i<y.length;i++){const a=i*r,b=Math.min((i+1)*r,x.length);let sum=0;for(let j=Math.floor(a);j<Math.ceil(b);j++)sum+=(x[j]||0)*Math.max(0,Math.min(b,j+1)-Math.max(a,j));y[i]=sum/(b-a)}
  return y
 }
+function fastCall(s){if(call!==s)return;dispose(s);s.native=true;s.ready=true;s.problem=false;s.muted=false;s.started=true;s.auto=$v('vAuto').checked;$v('vSetup').hidden=true;$v('vConversation').hidden=false;$v('vRetry').hidden=true;drawChoices();speak(s)}
+function nativeListen(s){const Constructor=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Constructor)return failure(s,'Browser voice is unavailable. Retry the private microphone or type here.');const rec=new Constructor();s.rec=rec;rec.lang='en-US';rec.continuous=false;rec.interimResults=false
+ rec.onstart=()=>{if(s===call&&s.rec===rec)text('voiceHint','Browser speech recognition is on. Speak, then pause.')}
+ rec.onresult=e=>{if(s!==call||s.rec!==rec||s.muted)return;const words=Array.from(e.results).filter(r=>r.isFinal).map(r=>r[0]?.transcript||'').join(' ');if(!words.trim())return;stopAudio(s);receive(s,words)}
+ rec.onerror=e=>{if(s!==call||s.rec!==rec)return;s.rec=null;rec.onend=null;if(e.error==='no-speech'){s.muted=true;stateOf(s,'Muted','No speech detected. Unmute to try again.');return}failure(s,'Browser speech is unavailable or permission was denied. Retry microphone to use the private on-device model, or type below.')}
+ rec.onend=()=>{if(s===call&&s.rec===rec){s.rec=null;s.muted=true;stateOf(s,'Muted','Unmute to speak again, or type a reply.')}}
+ try{rec.start()}catch{failure(s,'This browser could not start recognition. Retry to use the private model, or type.')}
+}
 function listen(s){if(call!==s||s.muted||!s.ready||s.problem)return;if($v('voiceReply').value.trim()){stateOf(s,'Review reply','Send the text below to continue.');return}
- s.stream?.getAudioTracks().forEach(t=>t.enabled=true);s.node?.port.postMessage('listen');stateOf(s,'Listening','Speak, then pause. Say “repeat the question” or “end call” at any time while listening.')}
+ s.stream?.getAudioTracks().forEach(t=>t.enabled=true);s.node?.port.postMessage('listen');stateOf(s,'Listening','Speak, then pause. Say “repeat the question” or “end call” at any time while listening.');if(s.native)nativeListen(s)}
 function speak(s,override){
  if(call!==s||!s.ready||s.problem)return
  stopAudio(s);if(s.muted){stateOf(s,'Muted','Type a reply, or unmute to talk.');return}
