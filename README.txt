@@ -54,3 +54,8 @@ Choose Call Forma and Start voice call. Allow microphone access. Say a short phr
 The primary app is https://forma-physio-journey.confidentberry32.chatgpt.site/. The claimed Netlify homepage redirects visitors there. It uses https://github.com/josvin261-oss/forma-physio, production branch main and publish directory dist. Pushes trigger builds. The ChatGPT Site has its own publication workflow. See dist/assets/voice/NOTICE.txt for speech software and model credits.
 
 
+Interface and illustrated guide
+-------------------------------
+The README.md in the source download includes the illustrated walkthrough. Screenshots are in docs/images. Open Map controls for keyboard and touch instructions. On a phone Use area list jumps to the searchable locations. The rehab library previews an example movement on each program card.
+See docs/DEVELOPMENT.md for the component map, release checks, hosting details and troubleshooting.
+

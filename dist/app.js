@@ -120,13 +120,14 @@ function anatomyHint(n){
  return labels[idx]?.[Object.keys(layers).indexOf(layer)]||'Use this landmark to record your pain location. A medical examination can help pinpoint the cause.'
 }
 function rehabView(){
- return '<section class="library">'+intro('Rehab library','Browse gentle movements and recovery tips by body area.')+
+ return '<section class="library">'+'<div class="libHero"><div><span class="sectionKicker">MOVEMENT GUIDES</span><h1>Rehab library</h1><p>Find a movement by body area. Open a guide to see the steps, watch the motion and learn when to stop.</p></div><div class="libCounts"><span><b>'+programs.length+'</b>body areas</span><span><b>'+programs.reduce((n,p)=>n+p.moves.length,0)+'</b>movements</span></div></div>'+
  '<div class="notice">'+ico('shield-check')+'<div>'+caution+' '+action('safety','Check warning signs','textlink')+'</div></div>'+
- '<div class="libtools"><div class="chips">'+['All','Upper body','Spine','Lower body'].map(t=>action('filter',t,'chip','','aria-pressed="'+(library===t)+'" data-value="'+t+'"')).join('')+'</div><div class="searchbox">'+ico('search')+'<input id="libquery" value="'+esc(libraryQ)+'" aria-label="Search rehab library" placeholder="Search exercises…"></div></div><div class="cards"></div></section>'
+ '<div class="libtools"><div class="chips">'+['All','Upper body','Spine','Lower body'].map(t=>action('filter',t,'chip','','aria-pressed="'+(library===t)+'" data-value="'+t+'"')).join('')+'</div><div class="searchbox">'+ico('search')+'<input id="libquery" value="'+esc(libraryQ)+'" aria-label="Search rehab library" placeholder="Search exercises…"></div></div><p id="guideCount" class="guideCount" aria-live="polite"></p><div class="cards"></div></section>'
 }
 function filterCards(){
  const matches=programs.map((p,i)=>({...p,i})).filter(p=>(library==='All'||p.region===library)&&[p.name,p.kind,p.moves.map(m=>m[0]).join(' ')].join(' ').toLowerCase().includes(libraryQ.trim().toLowerCase()))
- $('.cards').innerHTML=matches.map(p=>'<button class="card rehab-card" data-act="guide" data-num="'+p.i+'"><span class="crop" style="--x:'+((50-p.spot[0])*3.3)+'px;--y:'+((50-p.spot[1])*7.44)+'px;background-image:url(assets/muscles'+(p.spot[2]||0)+'.webp)"><span></span></span><span class="cardcopy"><small>'+p.region+' · 2 exercises</small><strong>'+p.kind+'</strong><span>'+p.moves[0][0]+' and '+p.moves[1][0].toLowerCase()+'</span></span></button>').join('')||'<p>No guides found. Try another area or '+action('resetFilter','clear filters','textlink')+'.</p>'
+ $('#guideCount').textContent=matches.length+' '+(matches.length===1?'guide':'guides')+(library==='All'?'':' · '+library)
+ $('.cards').innerHTML=matches.map(p=>'<button class="card rehab-card" data-act="guide" data-num="'+p.i+'"><span class="guideArt" aria-hidden="true">'+motionDiagram(motionNames.indexOf(p.moves[0][0]),.42).split('</svg>')[0]+'</svg></span><span class="cardcopy"><small>'+p.region+' · 2 movements</small><strong>'+p.kind+'</strong><span>'+p.moves[0][0]+' and '+p.moves[1][0].toLowerCase()+'</span></span></button>').join('')||'<p>No guides found. Try another area or '+action('resetFilter','clear filters','textlink')+'.</p>'
 }
 
 

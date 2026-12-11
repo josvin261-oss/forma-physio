@@ -1,6 +1,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)]
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const ico=n=>'<svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">'+(icons[n]||'')+'</svg>'
+const phoneIcon='<path d="M7 3H4.8c-1 0-1.8.8-1.7 1.8.9 8.6 7.6 15.3 16.1 16.2 1.1.1 1.8-.7 1.8-1.7v-2.1c0-.7-.4-1.2-1-1.4l-3.4-1.2c-.5-.2-1.1 0-1.4.4l-1.4 1.6a14.1 14.1 0 0 1-6.4-6.4l1.5-1.3c.4-.4.6-1 .4-1.5L8.2 3.9c-.2-.6-.7-.9-1.2-.9Z"/>'
+const ico=n=>'<svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">'+(icons[n]||(n==='phone'?phoneIcon:''))+'</svg>'
 $$('[data-icon]').forEach(i=>i.outerHTML=ico(i.dataset.icon))
 const main=$('#main'),dialog=$('#modal')
 const fresh=()=>({step:1,circles:[],custom:'',selected:[],intensity:5,onset:'',cause:'',quality:[],alerts:[],history:[],age:'',notes:'',report:null,response:'',done:[]})
@@ -24,13 +25,13 @@ function gentleReveal(node){
 let lastScreen='',heldWorkspace=null
 function paint(){
  $$('nav a').forEach(a=>{const active=a.dataset.nav===view;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
- const screen=view==='assessment'?view+state.step:view
+ document.body.dataset.view=view;const screen=view==='assessment'?view+state.step:view
  const changed=screen!==lastScreen
  lastScreen=screen
  if(view==='rehab'){main.innerHTML=rehabView();filterCards();if(changed)gentleReveal($('.library'));return}
  if(!heldWorkspace){
   heldWorkspace=document.createElement('div')
-  heldWorkspace.innerHTML='<section class="viewer" aria-label="Interactive body map"></section><section class="panel" id="question"></section>'
+  heldWorkspace.innerHTML='<div class="atlasCard"><div class="atlasHead"><span class="atlasName"><span class="mapGlyph" aria-hidden="true">'+ico('layers-3')+'</span>Body map</span><span class="atlasActions"><button type="button" class="mapList" data-act="pickList">Use area list</button><button type="button" class="mapHelp" data-act="mapHelp">Map controls</button></span></div><section class="viewer" aria-label="Interactive body map"></section></div><section class="panel" id="question"></section>'
  }
  heldWorkspace.className='workspace'+(state.step!==1&&view==='assessment'?' later':'')
  if(!heldWorkspace.isConnected)main.replaceChildren(heldWorkspace)
@@ -70,7 +71,7 @@ function toggleArea(n,fromMap=false){
  closeSearch();updatePicks();drawViewer();$('#live').textContent=n+(remove?' removed':' selected')
 }
 function updatePicks(){
- const list=$('#picked');if(!list)return
+ const list=$('#picked');if(!list)return;const counter=$('#areaCount');if(counter)counter.textContent=state.selected.length?state.selected.length+' selected':''
  list.innerHTML=state.selected.map(n=>action('removeArea',esc(n)+ico('x'),'tag','','data-value="'+esc(n)+'" aria-label="Remove '+esc(n)+'"')).join('')
  $('#lookup').placeholder=state.selected.length?'Add another area':'Search for a body area'
  if($('#common').childElementCount){
@@ -87,20 +88,22 @@ function searchArea(){
  m.innerHTML=answers.length?answers.map((n,i)=>'<button id="opt'+i+'" type="button" role="option" aria-selected="'+state.selected.includes(n)+'" data-match="'+esc(n)+'">'+esc(n)+ico(state.selected.includes(n)?'check':'plus')+'</button>').join(''):'<p>Try a body area such as knee, neck or wrist.</p>'
  m.hidden=false;input.setAttribute('aria-expanded','true');searchIndex=-1
 }
+function focusAreaSearch(){const el=$('#lookup');if(!el)return;el.focus();el.scrollIntoView({block:'center',behavior:'instant'});searchArea()}
 function closeSearch(){const list=$('#matches');if(!list)return;list.hidden=true;$('#lookup').setAttribute('aria-expanded','false');$('#lookup').removeAttribute('aria-activedescendant')}
-const stepLabel=n=>'<div class="progress"><span>Step '+n+' of 4</span><div class="bars" aria-hidden="true">'+[1,2,3,4].map(i=>'<span class="'+(i<=n?'done':'')+'"></span>').join('')+'</div></div>'
+const stepLabel=n=>'<div class="routeProgress"><div class="routeLine"><span>YOUR ASSESSMENT</span><span>Step '+n+' of 4</span></div><ol aria-label="Assessment progress">'+['Location','Symptoms','History','Movement'].map((word,i)=>'<li'+(i+1===n?' aria-current="step"':'')+' class="'+(i+1<n?'passed':i+1===n?'here':'')+'"><i aria-hidden="true"></i>'+word+'</li>').join('')+'</ol></div>'
 const intro=(title,sub)=>'<div class="intro"><h1>'+title+'</h1><p>'+sub+'</p></div>'
 function attach(){
  const r=state.report
- return '<button class="attach" data-act="report"><span class="attach-icon">'+ico(r?'file-check-2':'paperclip')+'</span><span>'+(r?'Review medical report':'Add medical report <span>(optional)</span>')+(r?'<small>'+esc(r.name)+'</small>':'')+'</span>'+ico(r?'chevron-right':'plus')+'</button>'
+ return '<button class="attach" data-act="report"><span class="attach-icon">'+ico(r?'file-check-2':'paperclip')+'</span><span>'+(r?'Review report':'Add a report')+(r?'<small>'+esc(r.name)+'</small>':'')+'</span>'+ico(r?'chevron-right':'plus')+'</button>'
 }
 const err=()=>'<p id="err" class="error" tabindex="-1" role="alert"></p>'
 function stepOne(){
- return '<div class="introTop">'+stepLabel(1)+'<span class="entryLinks"><button class="vEnter" type="button" data-voice>Call Forma</button>'+action('startChat',chatLog.length?'Resume chat':'Guided chat','chatLink','messages-square')+'</span></div>'+intro('Where does it hurt?','Circle every sore spot, tap to explore the layers, or choose an area below.')+
- '<div class="select-area"><div class="search"><div class="searchbox">'+ico('search')+'<div id="picked" class="chips picked"></div><input id="lookup" aria-label="Search body areas" role="combobox" autocomplete="off" aria-autocomplete="list" aria-controls="matches" aria-expanded="false" placeholder="Search for a body area">'+tool('dropdown','Show body areas','chevron-down')+'</div><div id="matches" class="matches" role="listbox" aria-label="Body areas" aria-multiselectable="true" hidden></div></div></div>'+
+ return stepLabel(1)+intro('Where does it hurt?','Tap the body, circle a sore spot, or choose an area from the list.')+
+ '<div class="talkRow"><span>Prefer to talk?</span><div><button class="vEnter" type="button" data-voice>'+ico('phone')+'Call Forma</button>'+action('startChat',chatLog.length?'Resume chat':'Guided chat','chatLink','messages-square')+'</div></div>'+
+ '<div class="select-area"><label class="fieldCap" for="lookup">Body area <span id="areaCount"></span></label><div class="search"><div class="searchbox">'+ico('search')+'<div id="picked" class="chips picked"></div><input id="lookup" aria-label="Search body areas" role="combobox" autocomplete="off" aria-autocomplete="list" aria-controls="matches" aria-expanded="false" placeholder="Search for a body area">'+tool('dropdown','Show body areas','chevron-down')+'</div><div id="matches" class="matches" role="listbox" aria-label="Body areas" aria-multiselectable="true" hidden></div></div></div>'+
  '<div class="common"><div class="group-title">Common areas</div><div class="chips" id="common"></div></div>'+
  '<div class="intensity"><div class="title-row"><label class="group-title" for="pain">Pain intensity</label><output for="pain" class="score"><b id="score">'+state.intensity+'</b> / 10</output></div><input type="range" min="0" max="10" id="pain" style="--filled:'+(state.intensity*10)+'%" value="'+state.intensity+'"><div class="scale"><span>0 &nbsp; No pain</span><span>Worst pain &nbsp; 10</span></div></div>'+
- '<div class="extras">'+action('customNote',state.custom?'Edit your description':'Describe it in your words','moreNote','notebook-text')+attach()+'</div><div class="continue">'+err()+action('next','Continue','primary full')+'</div>'
+ '<div class="extras">'+action('customNote',state.custom?'Edit your story':'Add your story','moreNote','notebook-text')+attach()+'</div><div class="continue">'+err()+action('next','Continue','primary full')+'</div>'
 }
 function choices(key,title,opts,multi=false,stack=false){
  const selected=o=>multi?state[key].includes(o):state[key]===o

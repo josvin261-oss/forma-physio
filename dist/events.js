@@ -74,8 +74,10 @@ function doAction(b){
  if(act.endsWith('3d'))return handleAtlas(b)
  if(['startChat','leaveChat','sayChat','chatResult','chatBack','chatSend'].includes(act))return handleChat(b)
  switch(act){
+ case 'mapHelp':modal('Using the body map','<div class="mapHelpList"><p><b>Rotate and zoom</b>Drag to rotate. Scroll or pinch to zoom. With the map focused, use the arrow keys to rotate, + or − to zoom and Home to reset.</p><p><b>Mark where it hurts</b>In the assessment, tap the skin or choose Circle pain and draw over a sore area. Choose Done marking when finished. You can also use the body-area search.</p><p><b>Look inside</b>Select an area or choose Exploded view to separate the layers. Select a structure to see its name. Left and right refer to the model’s own sides.</p></div>');break
  case 'expand':full();break
  case 'common':case 'removeArea':toggleArea(value);break
+ case 'pickList':focusAreaSearch();break
  case 'dropdown':if($('#matches').hidden){$('#lookup').focus();searchArea()}else closeSearch();break
  case 'next':next();break
  case 'back':go(state.step-1);break
