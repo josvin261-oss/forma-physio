@@ -34,7 +34,7 @@ function noteModal(){
 }
 function extraAction(b){
  switch(b.dataset.act){
- case 'askPlan':chatting=true;state.step=1;ask('end','Ask about this plan in your own words. I can explain the exercises, everyday adjustments, pain relief options or what a clinician may check.',['What would a doctor check?','Do’s and don’ts','Pain relief options','View next steps']);paint();return true
+ case 'askPlan':chatting=true;state.step=1;ask('end','Ask about this plan in your own words. I can explain the exercises, everyday adjustments, pain relief options or what a clinician may check.',['What might explain it?','Why does it hurt?','What can I do now?','How can I prevent a flare-up?','What would a doctor check?','Do’s and don’ts','Pain relief options','View next steps']);paint();return true
  case 'circleMode':beginCircle();return true
  case 'undoLoop':undoLoop();return true
  case 'customNote':noteModal();return true
@@ -60,19 +60,14 @@ function medicineInfo(){
  '<h3>Another option to ask about</h3><p>Paracetamol (acetaminophen) may help with pain. Check your other medicines for the same ingredient, including cold and flu remedies. Ask a pharmacist about liver problems or heavy alcohol use. If you may have exceeded the label limit, get urgent poison or medical advice even if you feel well.</p>'+
  '<p class="hint">Bring the names of all your medicines. No dose or prescription is supplied here.</p><div class="references">'+medSources.map(([s,u])=>link(u,s)).join('')+'</div>'
 }
-function carePlan(r){
- const n=state.selected.join(', '),p=programs[planIndex()]
- if(r?.level>=2)return '<section class="planStrip"><span class="eyebrow">While arranging care</span><h2>Stop the movement check</h2><p>Keep the area supported in a comfortable position. Tell the clinician when symptoms began, what changed, and whether you can use the area. Do not delay care to complete this app.</p></section>'
- if(r)return '<section class="planStrip"><span class="eyebrow">What you can do now</span><h2>Protect the sore area</h2><p>Pause the activity that triggered the pain. Keep everyday tasks within a comfortable range and follow any restrictions you were given. Avoid repeatedly testing the painful movement.</p><p><strong>Next step.</strong> Arrange a doctor or physiotherapy review. Bring your report and your notes about what makes the pain better or worse.</p>'+action('medHelp','Ask about pain relief','secondary','heart-handshake')+'</section>'
- return '<section class="planStrip"><span class="eyebrow">Your care plan</span><h2>Start with daily activity</h2><p>'+esc(p?.advice||'Reduce activities that make the area worse.')+'</p><p><strong>Monitor your response.</strong> Note how '+esc(n.toLowerCase()||'the area')+' feels now, after normal activity, and tomorrow morning. If it worsens, stop the exercise.</p>'+action('medHelp','Pain relief options','secondary','heart-handshake')+'<p><strong>Clinical follow-up.</strong> I recommend getting checked by a doctor or physiotherapist if pain limits daily life, keeps returning or is not improving. Seek urgent help if new warning signs appear.</p></section>'
-}
 const disclaimer='<p class="limits"><strong>About this guidance.</strong> Forma is an educational prototype. It cannot examine you, diagnose an injury, prescribe treatment or guarantee recovery. A doctor or physiotherapist can assess you in person. Follow their instructions.</p>'
 function freeAnswer(input){
  const t=input.toLowerCase(),r=risk(),ids=[...new Set(state.selected.map(n=>areas[region(n)]?.[1]).filter(i=>i>=0))]
+ const learning=learnAnswer(input,r);if(learning)return learning
  if(/doctor.{0,18}(give|check|test|treat|do|prescribe)|(?:test|treatment).{0,16}doctor|what tests/.test(t))return (r?care(r.level).join('. ')+'. ':'')+(ids.map(i=>dailyOptions[i][2]).join(' ')||'A clinician can examine the area and check strength, sensation and joint function.')+' Treatment depends on the findings. For uncomplicated symptoms a clinician may suggest activity changes, appropriate pain relief or physiotherapy. Ask whether any investigation would change that plan.'
  if(/do.s and don|avoid|shouldn.t (?:i|do)|what not to/.test(t))return r?care(r.level).join('. ')+'. Do not test or load the sore area until assessed.':(ids.map(i=>dailyOptions[i][0]+' '+dailyOptions[i][1]).join(' ')||'Keep daily tasks comfortable and avoid repeating movements that worsen pain.')
  if(/\b(exercises?|rehab|stretches?)\b/.test(t)&&phase==='end')return r?care(r.level).join('. ')+'. Pause exercises until assessed.':programs[planIndex()]?'Your plan includes '+programs[planIndex()].moves.map(m=>m[0].toLowerCase()).join(' and ')+'. Choose View next steps, open the movement and use Watch the movement. Only try it if cleared and comfortable. Stop if symptoms increase.':'A clinician should help choose exercises after assessing the areas you described.'
- if(/\b(diclofenac|diclo|ibuprofen|paracetamol|acetaminophen|medication|medicine|painkillers?|otc|tablet|gel|drug)\b/.test(t)){
+ if(/\b(pain relief|diclofenac|diclo|ibuprofen|paracetamol|acetaminophen|medication|medicine|painkillers?|otc|tablet|gel|drug)\b/.test(t)){
  if(r?.level>=2)return care(r.level)[0]+'. '+care(r.level)[1]+' Do not delay care for pain relief.'
  return 'A pharmacist can advise whether topical diclofenac or paracetamol suits you. I cannot prescribe a drug or dose. Mention allergies, asthma, pregnancy, ulcers, kidney/liver/heart problems, blood thinners and all other medicines. Do not combine anti-inflammatories or double up on paracetamol. Use Pain relief options for details.'
  }

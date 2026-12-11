@@ -44,3 +44,9 @@ footer.wrap{border-top:1px solid #d9e6dc;margin-top:20px;padding:16px 1px 20px}.
 #areaCount{font-size:.8rem;font-weight:550;color:#52755e;float:right}.mapHelp,.mapList{min-height:29px}
 @media(max-width:760px){.atlas-viewer:not(.expanded) .layers{display:none}.workspace .atlas-viewer:not(.expanded).at-home #body3d{left:0;width:100%}.atlas-viewer.at-home:not(.expanded)[data-layer=skin] .atlas-floor{left:50%}.atlas-viewer .drag-hint{pointer-events:none}.mapList,.mapHelp{min-height:32px}}
 @media(max-width:450px){.talkRow>span{display:none}.talkRow{padding:5px}.talkRow>div{width:100%}.talkRow>div button{flex:1}.mapGlyph{display:none}.atlasName{white-space:nowrap}}
+
+.learningPlan.planStrip{padding:20px 22px;border:1px solid #cfe4d6;border-radius:16px;background:#f4f9f4}
+.learningPlan>h2{margin:.35rem 0 .25rem}.learningPlan>.eyebrow{color:#296247}.learningPlan>p{margin:0 0 11px;line-height:1.45;color:#405c4c}
+.learningPoint{border-top:1px solid #d5e5d9;padding:11px 0}.learningPoint h3{font:650 1rem/1.35 DM,sans-serif;color:#174d32;letter-spacing:-.012em;margin:0}.learningPoint p{font-size:.97rem;line-height:1.52;color:#294d38;margin:4px 0 0}
+.learningRefs{border-top:1px solid #d5e5d9;padding-top:12px;margin-top:12px}.learningRefs>span{font-weight:650;color:#31573e;font-size:.86rem}.learningRefs .references{margin-top:6px;display:flex;gap:6px 12px;flex-wrap:wrap}.learningRefs a{font-size:.82rem;text-underline-offset:2px}
+@media(max-width:600px){.learningPlan.planStrip{padding:15px}.learningPoint{padding:10px 0}}

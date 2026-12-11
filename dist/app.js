@@ -5,8 +5,9 @@ function risk(){
  if(redFlags.slice(0,3).some(v=>a.includes(v)))return danger(3,'You marked a possible emergency warning sign. These symptoms need immediate medical attention.')
  if(a.includes(redFlags[4]))return danger(3,'Being unable to walk, bear weight or use an injured area can indicate a serious injury. Get emergency assessment now.')
  if(loc.includes('Chest'))return danger(3,'New or unexplained chest pain can be serious. If pain is current, sudden, persistent or accompanied by sweating, nausea or shortness of breath, call emergency services now.')
- if(a.includes(redFlags[3])||a.includes(redFlags[5]))return danger(2,'You marked a warning sign or were unsure about one. Do not test the painful area. If an emergency sign may be present, call emergency services now.')
  if(state.response===responses[2])return danger(3,'New weakness or loss of feeling can need emergency assessment.')
+ if(a.includes(redFlags[3])||a.includes(redFlags[5]))return danger(2,'You marked a warning sign or were unsure about one. Do not test the painful area. If an emergency sign may be present, call emergency services now.')
+
  if(storyRisk?.level===2)return storyRisk
  if(state.intensity>=7||state.response===responses[3])return danger(2,'Severe pain or loss of function needs an in-person assessment before exercise.')
  if(state.quality.includes(pains[4]))return danger(2,'New numbness or tingling needs assessment. If it followed an injury or comes with weakness, seek emergency care now.')
@@ -43,7 +44,7 @@ function advice(){
 function resultView(){
  const r=risk(),idx=planIndex(),prog=programs[idx]
  let start='<div class="eyebrow">'+ico('clipboard-check')+'Assessment summary</div><h1>'+(r?care(r.level)[0]:'Your next steps')+'</h1>'
- let summary='<div class="summary"><strong>'+esc(state.selected.join(', ')||'Area not recorded')+'</strong><span>'+(chatLog.length&&!hasPain?'Pain score not recorded':'Pain '+state.intensity+'/10')+'</span></div>'
+ let summary='<div class="summary"><strong>'+esc(state.selected.join(', ')||'Area not recorded')+'</strong><span>'+(!hasPain?'Pain score not recorded':'Pain '+state.intensity+'/10')+'</span></div>'
  const plan=r?'<div class="notice danger level'+r.level+'">'+ico('triangle-alert')+'<div><strong>'+care(r.level)[1]+'</strong><p>'+r.reason+'</p></div></div><p>Pause exercises and movement checks. '+(r.level===1?'If symptoms worsen or warning signs develop, seek urgent care.':'Do not wait to finish this assessment or collect paperwork before getting help.')+'</p>'+action('safety','Review warning signs','textlink','shield-alert'):
  '<div class="notice">'+ico('shield-check')+'<p>Discuss these suggestions with a doctor or physiotherapist. A comfortable movement cannot rule out an injury.</p></div><div><h2>Day-to-day care</h2><ul>'+advice().map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'+
  '<div><h2>Gentle movements</h2><p class="subtitle">If your clinician agrees, try one movement for 2 or 3 easy repetitions. Rest between attempts.</p></div>'+
@@ -56,6 +57,7 @@ function next(){
  let fail=msg=>{const e=$('#err');e.textContent=msg;e.focus()}
  if(state.step===1){
   if(!state.selected.length)return fail('Choose a point on the map or search for a body area to continue.')
+  hasPain=true
   if(storyRisk?.level>=2||state.selected.includes('Chest')){resultsFrom=1;return go(5)}
   return go(2)
  }
@@ -91,7 +93,7 @@ function choose(btn){
 }
 function saveSummary(){
  const r=risk()
- let lines=['Forma | Visit summary','For discussion with a healthcare professional. General guidance only.','', 'Areas — '+(state.selected.join(', ')||'Not recorded'),'Pain — '+(chatLog.length&&!hasPain?'Not recorded':state.intensity+'/10')]
+ let lines=['Forma | Visit summary','For discussion with a healthcare professional. General guidance only.','', 'Areas — '+(state.selected.join(', ')||'Not recorded'),'Pain — '+(!hasPain?'Not recorded':state.intensity+'/10')]
  for(let [key,label] of Object.entries({alerts:'Warning signs',quality:'Symptoms',cause:'Onset type',onset:'Duration',age:'Age group',history:'History',notes:'Notes for clinician',response:'Movement response'})){
  const v=state[key];if(v.length)lines.push(label+' — '+(Array.isArray(v)?v.join(', '):v))
  }
@@ -102,6 +104,7 @@ function saveSummary(){
  lines.push('','Next steps')
  if(r)lines.push(care(r.level).join('. '),r.reason,'Pause exercise until medically assessed.')
  else{let p=programs[planIndex()];lines.push(...advice(),'Discuss these movements with your clinician before trying them.',...p.moves.map(m=>m.join(' · ')),stopLine,p.later,sources[planIndex()])}
+ const context=learnPlan(r);lines.push('','Educational guide');learnLabels.forEach((name,i)=>lines.push(name+' — '+context[i]));
  lines.push('','At your appointment','Ask what the examination suggests, whether you need any tests, which exercises are safe and which medicines fit your history.','General guidance only. Get a clinical assessment for diagnosis and treatment.')
  const url=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/plain;charset=utf-8'})),a=document.createElement('a')
  a.href=url;a.download='Forma-visit-summary.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)

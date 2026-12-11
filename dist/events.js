@@ -114,7 +114,7 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('input',e=>{
  const t=e.target
- if(t.id==='pain'){state.intensity=Number(t.value);$('#score').textContent=t.value;t.style.setProperty('--filled',(+t.value*10)+'%')}
+ if(t.id==='pain'){hasPain=true;state.intensity=Number(t.value);$('#score').textContent=t.value;t.style.setProperty('--filled',(+t.value*10)+'%')}
  if(t.id==='lookup')searchArea()
  if(t.id==='libquery'){libraryQ=t.value;filterCards()}
  if(t.id==='notes')state.notes=t.value

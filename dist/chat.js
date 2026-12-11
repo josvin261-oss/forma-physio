@@ -45,7 +45,7 @@ function symptomRisk(text){
 function holdStory(r){if(r&&(!storyRisk||r.level>storyRisk.level))storyRisk=r}
 function finishChat(){
  const r=risk(),p=programs[planIndex()]
- if(!r&&!p)return askArea()
+ if(!r&&(!p||state.response!==responses[0]))return askArea()
  if(r)ask('end',care(r.level)[0]+'. '+care(r.level)[1]+' '+r.reason+' Pause all exercises and movement checks.'+(r.level>1?' Do not wait to finish this chat.':''),['View next steps','Add a note'])
  else ask('end','You described a comfortable movement. That cannot rule out injury. '+p.advice+' '+stopLine+' A physiotherapist can check your movement and reflexes in person.',['View next steps','What should I track?','Add a note'])
 }
@@ -127,7 +127,9 @@ function continueMotion(i){
 function sendChat(msg,button=false){
  const input=msg.trim();if(!input)return
  const t=input.toLowerCase().replace(/[’]/g,"'")
- const match=quick.find(x=>x.toLowerCase().replace(/[’]/g,"'")===t)||(!button&&chatAlias(t))||''
+ const exact=quick.find(x=>x.toLowerCase().replace(/[’]/g,"'")===t)||''
+ const incoming=!button&&!exact?symptomRisk(input):null
+ const match=exact||(!button&&!incoming&&chatAlias(t))||''
  const ans=match||input
  if((phase==='quality'||phase==='history')&&quick.includes(ans)&&!ans.startsWith('Confirm')){
  const key=phase==='quality'?'quality':'history'
@@ -142,13 +144,14 @@ function sendChat(msg,button=false){
  const confirmed=ans==='Confirm symptoms'?state.quality:ans==='Confirm history'?state.history:null
  if(confirmed&&!confirmed.length){tell('Choose at least one answer so I know what applies.');return}
  tell(confirmed?confirmed.join(', '):input,true)
- if(!button&&!match)holdStory(symptomRisk(input))
+ if(incoming)holdStory(incoming)
  if(!button&&phase==='story'&&/\b(?:pain|ache|hurt|sore|stiff)/i.test(input)&&/\b(reflex|drug|tablet|medicine|treat|doctor)\b/i.test(input)){suggested=storyDetails(input)}
  if(phase==='story'){const parsed=storyDetails(input);if(!state.selected.length&&parsed.areas.length)state.selected=parsed.areas;if(parsed.pain!==undefined){state.intensity=Number(parsed.pain);hasPain=true}}
+ if(incoming?.level>=2)return finishChat()
  if(phase==='end'&&storyRisk?.level>=2&&!match&&!freeAnswer(input))return finishChat()
  if(storyRisk?.level>=2&&phase!=='end')return finishChat()
  if(risk()?.level===3&&!['end','note'].includes(phase))return finishChat()
- if((!button&&!match)||(phase==='end'&&['What would a doctor check?','Do’s and don’ts','Pain relief options'].includes(ans))){const answer=freeAnswer(input);if(answer){tell(answer);if(phase!=='end')tell(priorChat);return}}
+ if((!button&&!match)||(phase==='end'&&['What might explain it?','Why does it hurt?','What can I do now?','How can I prevent a flare-up?','What would a doctor check?','Do’s and don’ts','Pain relief options'].includes(ans))){const answer=freeAnswer(input);if(answer){tell(answer);if(phase!=='end')tell(priorChat);return}}
  if(!match&&/\b(reflex|reflexes)\b/.test(t)){
  tell('A clinician needs to test reflexes and compare both sides. Please don’t strike a tendon or force a joint. I can record what you already noticed about your movement.');if(phase!=='story'){tell(priorChat);return}
  }
@@ -261,6 +264,10 @@ function leaveChat(){
  chatting=false;state.step=1;paint();window.scrollTo(0,0)
 }
 function openChatResult(){
+ if(!risk()&&(!programs[planIndex()]||state.response!==responses[0])){
+  tell('There is no completed movement check for this plan. Let’s confirm the painful area and your answers before showing exercises.')
+  askArea();drawPanel();return
+ }
  resultsFrom=1;chatting=false;go(5)
 }
 function startConversation(){

@@ -21,6 +21,21 @@ Point to where it hurts, describe what happened, and prepare questions for a cli
 
 On a phone, **Use area list** jumps directly to the search field. You can finish the form without interacting with the 3D model. [See the mobile screen](docs/images/mobile.webp).
 
+## Understand the care plan
+
+After the check-in, the plan explains four things in plain language.
+
+| Question | Example for uncomplicated knee soreness |
+| --- | --- |
+| What might explain it? | The joint and the muscles and tendons around it can cause similar symptoms. A pain mark alone cannot identify the cause. |
+| What can I do now? | If stairs are the trigger, a handrail or a shorter, level route may make daily activity easier. |
+| Why can it hurt? | The thigh muscles help control the bend in the knee as you lower yourself down a step. |
+| How can I reduce future flare-ups? | When level walking is comfortable, reintroduce shorter climbs before longer ones. |
+
+[See the example knee care plan](docs/images/care-plan.webp).
+
+The explanations change with the reported location and restrictions. Warning signs put urgent care first and suppress routine exercise suggestions. You can ask about any section in chat or voice, and the visit summary includes the educational notes. Sources appear in the plan. The app cannot tell which tissue is injured or prescribe a treatment.
+
 ## Explore the body
 
 Open **Anatomy explorer** to look around without starting an assessment. Tap a region to separate its layers. Choose a muscle, bone or other visible structure to see its name, then isolate it for a closer look. The available structures depend on the region.
@@ -82,4 +97,3 @@ Open [localhost on port 4830](http://127.0.0.1:4830/). Use the HTTP server so br
 The [ChatGPT Site](https://forma-physio-journey.confidentberry32.chatgpt.site/) is the primary public experience. The [Netlify homepage](https://preeminent-rolypoly-4b9581.netlify.app/) redirects there. GitHub pushes to `main` deploy `dist/` to Netlify. Publishing the ChatGPT Site is a separate step.
 
 See the [developer guide](docs/DEVELOPMENT.md) for the source map, renderer build command, release checks and troubleshooting. The [anatomy credits](dist/assets/atlas/credits.txt), [software and font licences](dist/assets/licenses.txt) and [speech model notices](dist/assets/voice/NOTICE.txt) identify the upstream assets and their terms. The cover uses the bundled educational meshes. Product screenshots use demonstration inputs and contain no patient records.
-

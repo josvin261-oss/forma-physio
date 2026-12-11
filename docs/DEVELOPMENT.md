@@ -11,6 +11,7 @@
 | [dist/data.js](../dist/data.js) and [dist/app.js](../dist/app.js) | Questions, program content, safety routing, summaries and the library. |
 | [dist/map.js](../dist/map.js), [dist/care.js](../dist/care.js) and [dist/motion.js](../dist/motion.js) | Anatomy controls, freehand pain marking, daily care information and illustrated movement demonstrations. |
 | [source/](../source) | Unbundled Three.js renderer, model picking, pain overlays, materials and software fallback. |
+| [dist/education.js](../dist/education.js) | Location-based explanations, pain science, everyday adjustments, prevention and sources. |
 | [dist/chat.js](../dist/chat.js) and [dist/voice.js](../dist/voice.js) | Guided conversation, microphone consent, turn-taking, transcript review and playback. |
 | [dist/reports.js](../dist/reports.js) | Local document parsing, OCR and text limits. |
 | [dist/assets/](../dist/assets) | Compressed anatomy, thumbnails, fonts, report workers, speech models and licences. |
@@ -35,10 +36,10 @@ The build writes [dist/atlas3d.js](../dist/atlas3d.js). Commit the source and ge
 From the repository root, run the offline release checks with a current Node.js version.
 
 ```sh
-node --test tests/static.test.cjs
+node --test
 ```
 
-The checks resolve documentation images and local links, parse the app’s script tags, and decompress and inspect the eight atlas data sets. They do not exercise a real microphone or clinically validate an assessment.
+The checks resolve documentation images and local links, parse the app’s script tags, and decompress and inspect the eight atlas data sets. The safety tests also exercise mixed symptom messages, triage priority, pain-score recording and region-specific education. They do not exercise a real microphone or clinically validate an assessment.
 
 For a browser check, use fictional examples and try the following paths.
 
