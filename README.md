@@ -1,6 +1,6 @@
 # Forma Physio
 
-[Open the public prototype](https://forma-physio-journey.confidentberry32.chatgpt.site/) · [Live Netlify site](https://preeminent-rolypoly-4b9581.netlify.app/) · [Source on GitHub](https://github.com/josvin261-oss/forma-physio)
+[Open Forma Physio on ChatGPT Sites](https://forma-physio-journey.confidentberry32.chatgpt.site/) · [Netlify shortcut](https://preeminent-rolypoly-4b9581.netlify.app/) · [Source on GitHub](https://github.com/josvin261-oss/forma-physio)
 
 Rotate the 3D skin model, circle sore spots or use the area picker. Select a region to explore its layers. Describe your symptoms in your own words and answer the history and safety questions. You can also attach a report for local text extraction and review the result before using it.
 
@@ -12,12 +12,13 @@ Choose **Call Forma**, start the call and allow the microphone. English speech i
 
 ## Run or deploy
 
-Run `node serve.cjs` and open the printed address. No API key or build is needed. To deploy to Netlify, import this repository using the included `netlify.toml`, or drop the contents of `dist` as a deployable folder. The claimed Netlify site is linked to this repository. Pushes to main deploy dist to production.
+Run `node serve.cjs` and open the printed address. No API key or build is needed. To deploy to Netlify, import this repository using the included `netlify.toml`, or drop the contents of `dist` as a deployable folder. The primary public app runs on ChatGPT Sites. Netlify is connected to this repository and its homepage redirects to the primary app. Pushes to main deploy the repository to Netlify. Changes to the ChatGPT Site require a separate Sites publication.
 
 ## Clinical and privacy limits
 
 The teaching model and assessment have not been clinically validated. They cannot diagnose, prescribe, interpret medical images or clear someone to exercise. Report text is processed in the browser. Exercise and medication information is educational and needs individual clinical confirmation.
 
 See [the usage guide](README.txt) and [anatomy credits](dist/assets/atlas/credits.txt) for details.
+
 
 

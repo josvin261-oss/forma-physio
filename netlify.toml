@@ -1,3 +1,10 @@
 [build]
   publish = "dist"
   functions = "netlify/functions"
+
+# The shared entry point opens the primary 3D experience.
+[[redirects]]
+  from = "/"
+  to = "https://forma-physio-journey.confidentberry32.chatgpt.site/"
+  status = 302
+  force = true
