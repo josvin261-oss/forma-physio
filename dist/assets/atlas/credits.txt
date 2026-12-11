@@ -1,0 +1,23 @@
+Forma · Anatomy credits
+For visual learning. The models are simplified, aligned to a common reference body and cut at approximate regional boundaries. They do not show a particular person's internal anatomy or the source of an injury.
+
+3D datasets
+BodyParts3D — The Database Center for Life Science. The original Z-Anatomy credit is “BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan”.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+
+Z-Anatomy — The libre 3D atlas of anatomy — Gauthier Kervyn, CC BY-SA 4.0.
+https://github.com/Z-Anatomy/Models-of-human-anatomy
+Skin, nerve, spinal cord, vessel, tendon, ligament, joint capsule and bursa geometry was extracted from the Blender atlas and adapted. Cranial Nerves and Foramina by University of Dundee, CAHID, CC BY 4.0. See z-anatomy-license.txt for the source credits.
+
+Écorché — https://github.com/Charleeh/ecorche — CC BY-SA 4.0.
+Based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. Includes the skeleton, deep and superficial muscle groups. See ATTRIBUTION.md.
+
+Anatomy — BodyParts3D © The Database Center for Life Science (CC BY 4.0). Modified by open-anatomy-3d (https://github.com/MervinR07/open-anatomy-3d), CC BY 4.0. Forma uses the brain and selected organs from the male model. See oa-credit.txt and LICENSE-MODELS.md.
+
+Adaptations by Forma
+Selected structures were transformed into a shared coordinate system, recolored, labelled and compressed. The skin segments were joined, resurfaced, smoothed and shaded. Stylized facial details, hair and shorts were added. Thin branches are enlarged at low magnification for legibility. The combined and adapted 3D model data is shared under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+Full terms in CC-BY-SA-4.0.txt
+https://creativecommons.org/licenses/by/4.0/
+
+The viewer includes Three.js and fflate under the MIT licence. See three.txt and fflate.txt in this folder. No endorsement by the source projects is implied.

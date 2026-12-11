@@ -1,0 +1,15 @@
+{
+  "name": "forma-atlas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild atlas.js --bundle --minify --format=iife --target=es2022 --outfile=../dist/atlas3d.js"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "fflate": "0.8.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
